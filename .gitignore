@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Raw data, model weights, and large intermediate caches
+data_raw/
+models/
+outputs/
+*.nii
+*.nii.gz
+*.npz
+*.npy
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+
+# OS / editors
+.DS_Store
+Thumbs.db
+~$*
+.vscode/
+.idea/
