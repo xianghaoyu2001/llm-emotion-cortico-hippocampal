@@ -112,7 +112,7 @@ def main():
     v4 = np.load(RESULTS_DIR / "narratives_summary_arrays.npz", allow_pickle=True)
     movies = m14["movies"]
 
-    fig = plt.figure(figsize=(7.20, 9.04), facecolor="white")
+    fig = plt.figure(figsize=(7.20, 8.65), facecolor="white")
     outer = gridspec.GridSpec(
         3, 1, figure=fig, height_ratios=[1.24, 1.12, 1.08],
         hspace=0.23, left=0.072, right=0.968, top=0.972, bottom=0.068,
@@ -314,7 +314,9 @@ def main():
     for ext in ("png", "pdf"):
         fig.savefig(FIG_DIR / f"Fig1.{ext}", dpi=450)
     plt.close(fig)
-    print(f"[Saved] V210 Main Figure 1 -> {FIG_DIR / 'Fig1.png'}")
+    png_p = FIG_DIR / "Fig1.png"
+    Image.open(png_p).convert("RGB").save(png_p, dpi=(450, 450))
+    print(f"[Saved] Main Figure 1 (RGB) -> {png_p}")
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ OUT_DOCX = ROOT / "Supplementary_Information.docx"
 OUT_PDF = ROOT / "Supplementary_Information.pdf"
 XELATEX = os.environ.get("XELATEX_BIN", "xelatex")
 
-TITLE = "Emotion representations in text-only language models align with human cortico-hippocampal circuits"
+TITLE = "Cortico-hippocampal alignment of emotion representations in text-only language models"
 
 FILM_META = [
     ("AfterTheRain", "After The Rain", "Dialogue-free", 381),
@@ -420,7 +420,7 @@ def main():
                     f"Gram null max |r| = {gn['max_abs_r']:.3f}"])
 
     tables_spec = [
-        (1, "Per-film whole-cortex cross-modal emotion specificity across all 14 Emo-FilM movies (V210 Δh).",
+        (1, "Per-film whole-cortex cross-modal emotion specificity across all 14 Emo-FilM movies (210-situation Δh).",
          ["Film", "Modality", "TRs", "Overall ρ", "Controlled ρ", "Within neg. ρ", "Neg. ctrl ρ"],
          "l c r r r r r", t1_rows,
          "Exact two-sided 2^14 sign-flip tests across n = 14 films (and 2^13 excluding To Claire From Sonny). Controlled denotes partial Spearman specificity controlling for all five valence and arousal covariates."),
@@ -452,10 +452,10 @@ def main():
          ["System", "Features", "Units", "Mean ρ", "s.e.m.", "Two-sided P"],
          "l c c r r r", t8_rows,
          "All six systems evaluated under the identical group-averaged cross-modal decoder across n = 14 films (two-sided exact 2^14 sign-flip tests; cortical networks subsampled to k = 15 parcels across 40 random draws)."),
-        (9, "Cross-architecture, pretraining, post-training and refusal-ablation evaluation across eight open-weight LLMs (V210).",
+        (9, "Cross-architecture, pretraining, post-training and refusal-ablation evaluation across eight open-weight LLMs.",
          ["Model / Comparison", "Layer", "Ctx Overall / Ctrl (P)", "Diff Ctrl / r_W", "Hipp raw (P) / r_W end", "Amyg raw / E_r", "H>A P / Null"],
          "l c r r r r r", t9_rows,
-         "Uniform V210 evaluation across all eight checkpoints (no special tokens). Under h_ctx beyond valence and arousal, all three base checkpoints yielded positive point estimates (individually significant in Llama-3.1-8B-Base, P_sf = 2.4 × 10^-4; Qwen2.5-3B-Base P_sf = 0.070 [Δh P_sf = 0.0076]; Qwen3-4B-Base P_sf = 0.135), instruction tuning produced no significant cortical gain on any backbone (all paired P_sf ≥ 0.21), and all eight checkpoints independently replicated Hippocampus > Amygdala both raw (P ≤ 1.8 × 10^-9) and beyond valence and arousal (P ≤ 0.0028)."),
+         "Uniform 210-situation evaluation across all eight checkpoints (no special tokens). Under h_ctx beyond valence and arousal, all three base checkpoints yielded positive point estimates (individually significant in Llama-3.1-8B-Base, P_sf = 2.4 × 10^-4; Qwen2.5-3B-Base P_sf = 0.070 [Δh P_sf = 0.0076]; Qwen3-4B-Base P_sf = 0.135), instruction tuning produced no significant cortical gain on any backbone (all paired P_sf ≥ 0.21), and all eight checkpoints independently replicated Hippocampus > Amygdala both raw (P ≤ 1.8 × 10^-9) and beyond valence and arousal (P ≤ 0.0028)."),
     ]
 
     supp_notes = [

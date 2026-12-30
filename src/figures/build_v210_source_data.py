@@ -112,13 +112,13 @@ def main():
     ei_f, ei_w, ei_s = emos.index("Fear"), emos.index("WarmHeartedness"), emos.index("Sad")
     hb, pb = arr["tl_hum_BigBuckBunny"], arr["tl_pred_BigBuckBunny"]
     rows_1b = [[t, t * 1.3 / 60.0, float(hb[t, ei_f]), float(pb[t, ei_f]), float(hb[t, ei_w]), float(pb[t, ei_w])] for t in range(len(hb))]
-    add_sheet("Fig1b_BigBuckBunny", "Fig. 1b", "Dialogue-free animation (Big Buck Bunny) TR-by-TR human vs V210 decoded Fear and WarmHeartedness",
+    add_sheet("Fig1b_BigBuckBunny", "Fig. 1b", "Dialogue-free animation (Big Buck Bunny) TR-by-TR human vs 210-situation decoded Fear and WarmHeartedness",
               ["TR_index", "Time_min", "Human_Fear_z", "Decoded_Fear_z", "Human_WarmHeartedness_z", "Decoded_WarmHeartedness_z"], rows_1b)
 
     # 2. Fig 1c: To Claire From Sonny time series (Fear & Sad)
     hc, pc = arr["tl_hum_ToClaireFromSonny"], arr["tl_pred_ToClaireFromSonny"]
     rows_1c = [[t, t * 1.3 / 60.0, float(hc[t, ei_f]), float(pc[t, ei_f]), float(hc[t, ei_s]), float(pc[t, ei_s])] for t in range(len(hc))]
-    add_sheet("Fig1c_ToClaireFromSonny", "Fig. 1c", "Spoken drama (To Claire From Sonny) TR-by-TR human vs V210 decoded Fear and Sad",
+    add_sheet("Fig1c_ToClaireFromSonny", "Fig. 1c", "Spoken drama (To Claire From Sonny) TR-by-TR human vs 210-situation decoded Fear and Sad",
               ["TR_index", "Time_min", "Human_Fear_z", "Decoded_Fear_z", "Human_Sad_z", "Decoded_Sad_z"], rows_1c)
 
     # 3. Fig 1d: 14-film cross-modal specificity (Delta h vs h_iso & 100 random subspaces)
@@ -129,7 +129,7 @@ def main():
          iso["spec_14"][i], iso["pva_14"][i], iso["wneg_14"][i]]
         for i, m in enumerate(movies)
     ]
-    add_sheet("Fig1d_14Films_Specificity", "Fig. 1d", "Per-film (n=14) V210 cross-modal emotion specificity for Delta h and isolated words (h_iso)",
+    add_sheet("Fig1d_14Films_Specificity", "Fig. 1d", "Per-film (n=14) cross-modal emotion specificity for contextual shifts (Delta h) and isolated words (h_iso)",
               ["Film", "Modality", "DeltaH_Overall", "DeltaH_BeyondValenceArousal", "DeltaH_WithinNegative", "DeltaH_WithinNegative_Controlled",
                "Iso_Overall", "Iso_BeyondValenceArousal", "Iso_WithinNegative"], rows_1d)
 
@@ -233,7 +233,7 @@ def main():
                     r["wc_spec"], r["wc_pva"], r["wc_pva_p2"], r["wc_wneg"], r["wc_wneg_p2"],
                     r["sub"]["a1"]["hipp_raw"], r["sub"]["a1"]["hipp_ctrl"], r["sub"]["a1"]["amyg_raw"],
                 ])
-    add_sheet("Fig5a_LayerCurves_8Models", "Fig. 5a", "V210 layer-depth specificity and subcortical encoding across all 8 open-weight models (ctx and diff)",
+    add_sheet("Fig5a_LayerCurves_8Models", "Fig. 5a", "Layer-depth specificity and subcortical encoding across all 8 open-weight models (ctx and diff)",
               ["Model", "Mode", "Layer", "Total_Layers", "Normalized_Depth_Pct", "Overall_Spec", "BeyondVA_Spec", "BeyondVA_P2",
                "WithinNeg_Spec", "WithinNeg_P2", "Hipp_a1_Raw", "Hipp_a1_Controlled", "Amyg_a1_Raw"], rows_5a)
 
@@ -277,10 +277,60 @@ def main():
     add_sheet("Fig5d_Pretrain_Posttrain", "Fig. 5d", "Per-film cortical specificity and per-viewer hippocampal/amygdala encoding across 7 matched-backbone checkpoints (ctx)",
               ["Checkpoint", "Layer", "Unit_Type", "Unit_ID", "Cortex_BeyondVA_Rho", "Hippocampus_Raw_r", "Amygdala_Raw_r"], rows_5d)
 
+    # 16. Exact P values summary table for all statistical panels in Figs. 1–5
+    from scipy.stats import false_discovery_control as bh_fdr
+    rows_p = [
+        ["Fig. 1d", "Delta h Overall", "Two-sided exact 2^14 sign-flip", "14 films", dh["spec"], dh["spec_p2"], "NA"],
+        ["Fig. 1d", "Delta h Beyond valence & arousal", "Two-sided exact 2^14 sign-flip", "14 films", dh["pva"], dh["pva_p2"], "NA"],
+        ["Fig. 1d", "Delta h Within negative", "Two-sided exact 2^14 sign-flip", "14 films", dh["wneg"], dh["wneg_p2"], "NA"],
+        ["Fig. 1d", "Delta h Within negative (controlled)", "Two-sided exact 2^14 sign-flip", "14 films", dh["wneg_pva"], dh["wneg_pva_p2"], "NA"],
+        ["Fig. 1d", "h_iso Overall", "Two-sided exact 2^14 sign-flip", "14 films", iso["spec"], iso["spec_p2"], "NA"],
+        ["Fig. 1d", "h_iso Beyond valence & arousal", "Two-sided exact 2^14 sign-flip", "14 films", iso["pva"], iso["pva_p2"], "NA"],
+        ["Fig. 1d", "h_iso Within negative", "Two-sided exact 2^14 sign-flip", "14 films", iso["wneg"], iso["wneg_p2"], "NA"],
+        ["Fig. 1d", "Paired Delta h minus h_iso (Beyond V/A)", "Two-sided exact 2^14 sign-flip", "14 films", m14["fig1"]["paired_dh_vs_iso"]["pva_diff"], m14["fig1"]["paired_dh_vs_iso"]["pva_p2"], "NA"],
+        ["Fig. 1d", "Paired Delta h minus h_iso (Within neg)", "Two-sided exact 2^14 sign-flip", "14 films", m14["fig1"]["paired_dh_vs_iso"]["wneg_diff"], m14["fig1"]["paired_dh_vs_iso"]["wneg_p2"], "NA"],
+    ]
+    pr2 = m14["fig2"]["paired"]
+    for pk, lbl in [("ToM_Core_vs_Ant_STS", "ToM Core minus Ant/Mid STS (dialogue-free)"),
+                    ("Bilat_TPJ_vs_Ant_STS", "Bilateral TPJ minus Ant/Mid STS (dialogue-free)"),
+                    ("Control_vs_Ant_STS", "Control minus Ant/Mid STS (dialogue-free)")]:
+        rows_p.append(["Fig. 2d", lbl, "Two-sided paired t-test (df=27)", "28 viewers", pr2[pk]["sil2"]["diff"], pr2[pk]["sil2"]["p"], "NA"])
+    rows_p.append(["Fig. 2c", "Interaction (ToM Core - STS) x Modality", "Two-sided paired t-test (df=27)", "28 viewers", pr2["interaction_ToM_STS_sil_vs_av"]["t"], pr2["interaction_ToM_STS_sil_vs_av"]["p"], "NA"])
+    rows_p.append(["Fig. 2c", "Interaction (Bilat TPJ - STS) x Modality", "Two-sided paired t-test (df=27)", "28 viewers", pr2["interaction_TPJ_STS_sil_vs_av"]["t"], pr2["interaction_TPJ_STS_sil_vs_av"]["p"], "NA"])
+    for nk in nets3b:
+        s3 = sl_j["fig3b_networks"][nk]
+        rows_p.append(["Fig. 3b", f"{nk} sensory-controlled speed", "Two-sided exact 2^14 sign-flip", "14 films", s3["speed_mean"], s3["speed_p2"], "NA"])
+        rows_p.append(["Fig. 3b", f"{nk} visual-ISC-controlled synchrony", "Two-sided exact 2^14 sign-flip", "14 films", s3["sync_mean"], s3["sync_p2"], "NA"])
+    vs = m14["fig3"]["viewer_sync"]
+    rows_p.append(["Fig. 3d", "Salience sync -> DMN+Control (ctrl vis ISC)", "Two-sided partial Pearson (df=25)", "28 viewers", vs["sal_to_dc_pva_ctrl_vis"]["rp"], vs["sal_to_dc_pva_ctrl_vis"]["p"], "NA"])
+    q_int = dict(zip(regs8, [float(x) for x in bh_fdr([b8[k]["int1d_p_u"] for k in regs8])]))
+    q_raw = dict(zip(regs8, [float(x) for x in bh_fdr([b8[k]["raw_p_u"] for k in regs8])]))
+    q_ctr = dict(zip(regs8, [float(x) for x in bh_fdr([b8[k]["ctrl_p_u"] for k in regs8])]))
+    for rk in regs8:
+        rows_p.append(["Fig. 4a,c", f"{rk} 1D intensity", "Two-sided one-sample t-test (df=27)", "28 viewers", b8[rk]["int1d_u28"], b8[rk]["int1d_p_u"], q_int[rk]])
+        rows_p.append(["Fig. 4c", f"{rk} LLM raw cross-modal (a=1)", "Two-sided one-sample t-test (df=27)", "28 viewers", b8[rk]["raw_u28"], b8[rk]["raw_p_u"], q_raw[rk]])
+        rows_p.append(["Fig. 4b,c", f"{rk} LLM controlled cross-modal (a=1)", "Two-sided one-sample t-test (df=27)", "28 viewers", b8[rk]["ctrl_u28"], b8[rk]["ctrl_p_u"], q_ctr[rk]])
+    ha = m14["fig4"]["encoding"]["a1"]["hipp_vs_amyg"]
+    rows_p.append(["Fig. 4c", "Hippocampus minus Amygdala (raw, a=1)", "Two-sided paired t-test (df=27)", "28 viewers", ha["raw_diff"], ha["raw_p"], "NA"])
+    rows_p.append(["Fig. 4c", "Hippocampus minus Amygdala (controlled, a=1)", "Two-sided paired t-test (df=27)", "28 viewers", ha["ctrl_diff"], ha["ctrl_p"], "NA"])
+    rows_p.append(["Fig. 4c", "Structure x Predictor crossover interaction", "Two-sided paired t-test (df=27)", "28 viewers", ha["crossover_int_t"], ha["crossover_int_p"], "NA"])
+    for nk in ["DMN", "ToM_Core", "Control", "Visual", "Subcortex_15", "Striatum_6"]:
+        r4d = sl_j["fig4d_dim15_matched"][nk]
+        rows_p.append(["Fig. 4d", f"{nk} dimensionality-matched decoding", "Two-sided exact 2^14 sign-flip", "14 films", r4d["mean"], r4d["p2"], "NA"])
+    sp = f5_j["spin_tests"]["ctx"]
+    rows_p.append(["Fig. 5c", "Llama-3.1-8B vs Qwen2.5-3B-Instruct 1000-parcel map", "1,000 spherical spin permutations", "1,000 parcels", sp["Llama-3.1-8B-Base__vs__Qwen2.5-3B-Instruct"]["r"], sp["Llama-3.1-8B-Base__vs__Qwen2.5-3B-Instruct"]["p_spin"], "NA"])
+    for mn, ln in ck7:
+        rec = f5_j["models"][mn]["ctx"][f"L{ln}"]
+        s1 = rec["sub"]["a1"]
+        rows_p.append(["Fig. 5d", f"{mn} L{ln} Cortex (controlled)", "Two-sided exact 2^14 sign-flip", "14 films", rec["wc_pva"], rec["wc_pva_p2"], "NA"])
+        rows_p.append(["Fig. 5d", f"{mn} L{ln} Hippocampus > Amygdala (raw)", "Two-sided paired t-test (df=27)", "28 viewers", s1["hipp_raw"] - s1["amyg_raw"], s1["hipp_vs_amyg_raw_p"], "NA"])
+    add_sheet("Exact_P_Values", "Figs. 1-5", "Exact two-sided P values and Benjamini-Hochberg FDR q values for all statistical tests in Figs. 1-5",
+              ["Panel", "Comparison", "Statistical_Test", "Sample_Size", "Effect_or_Stat", "Exact_P_Value", "BH_FDR_q"], rows_p)
+
     # Populate README index sheet
     add_table(ws_idx, ["Worksheet", "Main_Figure", "Description", "Data_Rows"], idx_rows)
     wb.save(OUT_XLSX)
-    print(f"[Saved] V210 Source Data ({len(wb.sheetnames)} sheets, zero stale Fig. 6/7) -> {OUT_XLSX}")
+    print(f"[Saved] Source Data ({len(wb.sheetnames)} sheets, incl. Exact_P_Values) -> {OUT_XLSX}")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
-# Emotion representations in text-only language models align with human cortico-hippocampal circuits
+# Cortico-hippocampal alignment of emotion representations in text-only language models
 
 Code, scenario corpus, and Source Data accompanying the manuscript:
 
-> **Emotion representations in text-only language models align with human cortico-hippocampal circuits**
+> **Cortico-hippocampal alignment of emotion representations in text-only language models**
 
 ## Overview
 
@@ -13,7 +13,7 @@ This repository provides the reproducible analysis, 3D neuroimaging rendering, f
 - **`src/figures/`**: Publication figure, Source Data, and Supplementary Information builders (`build_v210_fig1.py`, `build_v210_figs2to5.py`, `build_v210_supp_figures.py`, `build_v210_source_data.py`, `build_v210_supplementary_info.py`).
 - **`data/`**:
   - `Supplementary_Data_1_2730_Emotion_Scenarios.csv` — All 2,730 situation-matched everyday passages (210 situations × 13 discrete emotions; word counts and zero-keyword flags).
-  - `Source_Data.xlsx` — Per-unit Source Data for all panels of Main Figures 1–5.
+  - `Source_Data.xlsx` — Per-unit Source Data and exact two-sided *P* values (`Exact_P_Values`) for all panels of Main Figures 1–5.
 
 ## Public Datasets
 

@@ -289,7 +289,8 @@ def build_fig2(m14, arr):
     for ext in ("png", "pdf"):
         fig.savefig(FIG_DIR / f"Fig2.{ext}", dpi=450)
     plt.close(fig)
-    print(f"[Saved] V210 Main Figure 2 -> {FIG_DIR / 'Fig2.png'}")
+    Image.open(FIG_DIR / "Fig2.png").convert("RGB").save(FIG_DIR / "Fig2.png", dpi=(450, 450))
+    print(f"[Saved] Main Figure 2 (RGB) -> {FIG_DIR / 'Fig2.png'}")
 
 
 # ==============================================================================
@@ -475,7 +476,8 @@ def build_fig3(m14, arr, sl_json, sl_npz):
     for ext in ("png", "pdf"):
         fig.savefig(FIG_DIR / f"Fig3.{ext}", dpi=450)
     plt.close(fig)
-    print(f"[Saved] V210 Main Figure 3 -> {FIG_DIR / 'Fig3.png'}")
+    Image.open(FIG_DIR / "Fig3.png").convert("RGB").save(FIG_DIR / "Fig3.png", dpi=(450, 450))
+    print(f"[Saved] Main Figure 3 (RGB) -> {FIG_DIR / 'Fig3.png'}")
 
 
 # ==============================================================================
@@ -640,42 +642,46 @@ def build_fig4(m14, arr, a1_npz, sl_json, sl_npz):
     axC_w.set_xticklabels([x[1] for x in order8], fontsize=5.9)
     axC_w.set_xlim(-0.55, 7.55)
 
-    # ---- Panel d (bottom-right): Dimensionality-matched k = 15 decoding (apples-to-apples n=14 group-avg!) ----
+    # ---- Panel d (bottom-right): Dimensionality-matched k = 15 decoding (apples-to-apples n=14 group-avg + individual film dots) ----
     axD = fig.add_axes([0.695, 0.095, 0.275, 0.360])
     k15 = sl_json["fig4d_dim15_matched"]
     rows_d = [
-        ("DMN",            k15["DMN"]["mean"],          k15["DMN"]["sem"],          k15["DMN"]["p2"],          PAL["blue"]),
-        ("ToM Core",       k15["ToM_Core"]["mean"],     k15["ToM_Core"]["sem"],     k15["ToM_Core"]["p2"],     PAL["vermilion"]),
-        ("Control",        k15["Control"]["mean"],      k15["Control"]["sem"],      k15["Control"]["p2"],      PAL["blue_lt"]),
-        ("Visual",         k15["Visual"]["mean"],       k15["Visual"]["sem"],       k15["Visual"]["p2"],       PAL["muted"]),
-        ("Subcortex (15)", k15["Subcortex_15"]["mean"], k15["Subcortex_15"]["sem"], k15["Subcortex_15"]["p2"], PAL["teal"]),
-        ("Striatum (6)",   k15["Striatum_6"]["mean"],   k15["Striatum_6"]["sem"],   k15["Striatum_6"]["p2"],   PAL["teal_lt"]),
+        ("DMN",            "DMN",          k15["DMN"]["mean"],          k15["DMN"]["sem"],          k15["DMN"]["p2"],          PAL["blue"]),
+        ("ToM Core",       "ToM_Core",     k15["ToM_Core"]["mean"],     k15["ToM_Core"]["sem"],     k15["ToM_Core"]["p2"],     PAL["vermilion"]),
+        ("Control",        "Control",      k15["Control"]["mean"],      k15["Control"]["sem"],      k15["Control"]["p2"],      PAL["blue_lt"]),
+        ("Visual",         "Visual",       k15["Visual"]["mean"],       k15["Visual"]["sem"],       k15["Visual"]["p2"],       PAL["muted"]),
+        ("Subcortex (15)", "Subcortex_15", k15["Subcortex_15"]["mean"], k15["Subcortex_15"]["sem"], k15["Subcortex_15"]["p2"], PAL["teal"]),
+        ("Striatum (6)",   "Striatum_6",   k15["Striatum_6"]["mean"],   k15["Striatum_6"]["sem"],   k15["Striatum_6"]["p2"],   PAL["teal_lt"]),
     ]
     ys_d = np.arange(len(rows_d))[::-1]
     axD.axvline(0, color=PAL["charcoal"], lw=0.7, zorder=1)
     axD.axhline(1.5, color=PAL["hairline"], lw=0.75, ls="--")
-    for y_pos, (lbl, mu, se, pv, col) in zip(ys_d, rows_d):
-        axD.barh(y_pos, mu, height=0.58, color=col, alpha=0.88, zorder=3)
-        axD.errorbar(mu, y_pos, xerr=se, fmt="none", ecolor=PAL["ink"], elinewidth=0.85, capsize=2.0, zorder=5)
+    rng_d = np.random.default_rng(42)
+    for y_pos, (lbl, key_d, mu, se, pv, col) in zip(ys_d, rows_d):
+        vals14 = sl_npz[f"f4d_k15_f14_{key_d}"].astype(float)
+        jit = rng_d.uniform(-0.17, 0.17, size=len(vals14))
+        axD.barh(y_pos, mu, height=0.54, color=col, alpha=0.68, zorder=2)
+        axD.scatter(vals14, y_pos + jit, s=8.0, color=col, alpha=0.82, edgecolors="white", lw=0.30, zorder=4)
+        axD.errorbar(mu, y_pos, xerr=se, fmt="none", ecolor=PAL["ink"], elinewidth=0.95, capsize=2.1, zorder=6)
         st = stars(pv)
-        x_txt = (mu + se + 0.0025) if mu >= 0 else (max(0.0, mu + se) + 0.0025)
-        axD.text(x_txt, y_pos, st, va="center", ha="left",
+        axD.text(0.188, y_pos, st, va="center", ha="right",
                  fontsize=5.8 if st != "n.s." else 5.2,
                  fontweight="bold" if st != "n.s." else "normal",
                  color=PAL["ink"] if st != "n.s." else PAL["muted"])
     axD.set_yticks(ys_d)
     axD.set_yticklabels([r[0] for r in rows_d], fontsize=6.1)
-    axD.set_xlim(-0.022, 0.062)
-    axD.set_xticks([-0.02, 0.00, 0.02, 0.04, 0.06])
+    axD.set_xlim(-0.070, 0.194)
+    axD.set_xticks([-0.05, 0.00, 0.05, 0.10, 0.15])
     axD.set_xlabel(r"Specificity ($\rho$)")
-    axD.text(0.96, 0.43, r"$k = 15$ cortex", transform=axD.transAxes, ha="right", va="center", fontsize=5.8, fontweight="bold", color=PAL["blue"])
-    axD.text(0.96, 0.24, "Subcortex", transform=axD.transAxes, ha="right", va="top", fontsize=5.8, fontweight="bold", color=PAL["teal"])
+    axD.text(0.155, 1.56, r"$k = 15$ cortex", ha="right", va="bottom", fontsize=5.5, fontweight="bold", color=PAL["blue"])
+    axD.text(0.155, 1.42, "Subcortex", ha="right", va="top", fontsize=5.5, fontweight="bold", color=PAL["teal"])
     axD.text(-0.34, 1.04, "d", transform=axD.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
 
     for ext in ("png", "pdf"):
         fig.savefig(FIG_DIR / f"Fig4.{ext}", dpi=450)
     plt.close(fig)
-    print(f"[Saved] V210 Main Figure 4 -> {FIG_DIR / 'Fig4.png'}")
+    Image.open(FIG_DIR / "Fig4.png").convert("RGB").save(FIG_DIR / "Fig4.png", dpi=(450, 450))
+    print(f"[Saved] Main Figure 4 (RGB) -> {FIG_DIR / 'Fig4.png'}")
 
 
 # ==============================================================================
@@ -808,7 +814,7 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
         show_img(ax_m1, P3D / "fig5_l31_left_lateral.png")
     axC.text(-0.19, 1.06, "c", transform=axC.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
 
-    # ---- Panel d: Pretraining origin & post-training preservation across 7 matched checkpoints ----
+    # ---- Panel d: Pretraining origin & post-training preservation across 7 matched checkpoints (+ individual data points) ----
     axD = fig.add_subplot(gs[1, 1])
     axD.grid(axis="y", color=PAL["grid"], lw=0.55, zorder=0)
     axD.axhline(0, color=PAL["charcoal"], lw=0.65, zorder=1)
@@ -822,35 +828,42 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
         ("Qwen3-4B-Abliterated", 24, "Q3\nAbl"),
     ]
     xs_ck = np.array([0.0, 0.85, 2.05, 2.90, 4.10, 4.95, 5.80])
-    w = 0.30
+    w = 0.29
+    rng5 = np.random.default_rng(2026)
     for xi, (mn, lnum, lbl) in zip(xs_ck, ckpts):
         rec = f5_json["models"][mn][mode][f"L{lnum}"]
-        pva14 = np.array(rec["wc_pva_14"])
+        pva14 = np.array(rec["wc_pva_14"], float)
+        hipp28 = np.array(rec["sub"]["a1"]["hipp_raw_sub28"], float)
+        amyg28 = np.array(rec["sub"]["a1"]["amyg_raw_sub28"], float)
         pva_mu, pva_se = float(pva14.mean()), float(pva14.std(ddof=1) / np.sqrt(len(pva14)))
-        hipp_mu = float(rec["sub"]["a1"]["hipp_raw"])
-        hipp_se = float(rec["sub"]["a1"]["hipp_raw_sem"])
-        amyg_mu = float(rec["sub"]["a1"]["amyg_raw"])
-        amyg_se = float(rec["sub"]["a1"]["amyg_raw_sem"])
-        axD.bar(xi - w, pva_mu, width=w, color=PAL["blue"], alpha=0.88, zorder=3)
-        axD.errorbar(xi - w, pva_mu, yerr=pva_se, fmt="none", ecolor=PAL["ink"], elinewidth=0.75, capsize=1.5, zorder=5)
-        axD.bar(xi, hipp_mu, width=w, color=PAL["teal"], alpha=0.90, zorder=3)
-        axD.errorbar(xi, hipp_mu, yerr=hipp_se, fmt="none", ecolor=PAL["ink"], elinewidth=0.75, capsize=1.5, zorder=5)
-        axD.bar(xi + w, amyg_mu, width=w, color=PAL["vermilion"], alpha=0.82, zorder=3)
-        axD.errorbar(xi + w, amyg_mu, yerr=amyg_se, fmt="none", ecolor=PAL["ink"], elinewidth=0.75, capsize=1.5, zorder=5)
+        hipp_mu, hipp_se = float(rec["sub"]["a1"]["hipp_raw"]), float(rec["sub"]["a1"]["hipp_raw_sem"])
+        amyg_mu, amyg_se = float(rec["sub"]["a1"]["amyg_raw"]), float(rec["sub"]["a1"]["amyg_raw_sem"])
+
+        axD.bar(xi - w, pva_mu, width=w, color=PAL["blue"], alpha=0.65, zorder=2)
+        axD.scatter(xi - w + rng5.uniform(-0.08, 0.08, len(pva14)), pva14, s=4.5, color=PAL["blue"], alpha=0.48, lw=0, zorder=4)
+        axD.errorbar(xi - w, pva_mu, yerr=pva_se, fmt="none", ecolor=PAL["ink"], elinewidth=0.80, capsize=1.5, zorder=6)
+
+        axD.bar(xi, hipp_mu, width=w, color=PAL["teal"], alpha=0.68, zorder=2)
+        axD.scatter(xi + rng5.uniform(-0.08, 0.08, len(hipp28)), hipp28, s=4.0, color=PAL["teal"], alpha=0.42, lw=0, zorder=4)
+        axD.errorbar(xi, hipp_mu, yerr=hipp_se, fmt="none", ecolor=PAL["ink"], elinewidth=0.80, capsize=1.5, zorder=6)
+
+        axD.bar(xi + w, amyg_mu, width=w, color=PAL["vermilion"], alpha=0.65, zorder=2)
+        axD.scatter(xi + w + rng5.uniform(-0.08, 0.08, len(amyg28)), amyg28, s=4.0, color=PAL["vermilion"], alpha=0.42, lw=0, zorder=4)
+        axD.errorbar(xi + w, amyg_mu, yerr=amyg_se, fmt="none", ecolor=PAL["ink"], elinewidth=0.80, capsize=1.5, zorder=6)
 
     for xv in (1.45, 3.50):
         axD.axvline(xv, color=PAL["hairline"], lw=0.7, ls=":")
     axD.set_xticks(xs_ck)
     axD.set_xticklabels([x[2] for x in ckpts], fontsize=5.5)
     axD.set_xlim(-0.55, 6.35)
-    axD.set_ylim(-0.070, 0.072)
-    axD.set_yticks([-0.06, -0.03, 0.00, 0.03, 0.06])
+    axD.set_ylim(-0.132, 0.185)
+    axD.set_yticks([-0.10, -0.05, 0.00, 0.05, 0.10, 0.15])
     axD.set_ylabel(r"Specificity ($\rho$) / encoding ($r$)")
     axD.legend(
         handles=[
-            Patch(facecolor=PAL["blue"], label="Cortex"),
-            Patch(facecolor=PAL["teal"], label="Hippocampus"),
-            Patch(facecolor=PAL["vermilion"], label="Amygdala"),
+            Patch(facecolor=PAL["blue"], alpha=0.75, label="Cortex"),
+            Patch(facecolor=PAL["teal"], alpha=0.75, label="Hippocampus"),
+            Patch(facecolor=PAL["vermilion"], alpha=0.75, label="Amygdala"),
         ],
         loc="upper right", ncol=3, frameon=False, fontsize=5.1, columnspacing=0.6, handlelength=0.9, bbox_to_anchor=(1.02, 1.12),
     )
@@ -859,7 +872,8 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
     for ext in ("png", "pdf"):
         fig.savefig(FIG_DIR / f"Fig5.{ext}", dpi=450)
     plt.close(fig)
-    print(f"[Saved] V210 Main Figure 5 -> {FIG_DIR / 'Fig5.png'}")
+    Image.open(FIG_DIR / "Fig5.png").convert("RGB").save(FIG_DIR / "Fig5.png", dpi=(450, 450))
+    print(f"[Saved] Main Figure 5 (RGB) -> {FIG_DIR / 'Fig5.png'}")
 
 
 def main():
