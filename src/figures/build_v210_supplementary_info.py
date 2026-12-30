@@ -342,13 +342,20 @@ def main():
             f"{fnum(r1['lomo_ctrl_u28'],4,True)} ({fpval(r1['lomo_ctrl_p_f14'])})",
             fnum(r1["w_corr"], 3, True),
             f"{r1['narr_bold_isc']:.3f} / {r1['emo_bold_isc']:.3f}",
-            fnum(r30["raw_u28"], 4, True),
+            f"{fnum(r30['raw_u28'],4,True)} ({fpval(r30['raw_p_u'])})",
+            f"{fnum(r30['ctrl_u28'],4,True)} ({fpval(r30['ctrl_p_u'])})",
         ])
     ha = m14["fig4"]["encoding"]["a1"]["hipp_vs_amyg"]
+    ha30 = m14["fig4"]["encoding"]["a30"]["hipp_vs_amyg"]
     t7_rows.append(["Paired: Hippocampus minus Amygdala (α = 1)", "—",
                     f"{fnum(ha['raw_diff'],4,True)} ({fpval(ha['raw_p'])})",
                     f"{fnum(ha['ctrl_diff'],4,True)} ({fpval(ha['ctrl_p'])})",
-                    f"Crossover t = {ha['crossover_int_t']:.2f}", fpval(ha["crossover_int_p"]), "—", "—"])
+                    f"Crossover t = {ha['crossover_int_t']:.2f}", fpval(ha["crossover_int_p"]), "—", "—", "—"])
+    t7_rows.append(["Paired: Hippocampus minus Amygdala (α = 30)", "—",
+                    "—", "—",
+                    f"Crossover t = {ha30['crossover_int_t']:.2f}", fpval(ha30["crossover_int_p"]), "—",
+                    f"{fnum(ha30['raw_diff'],4,True)} ({fpval(ha30['raw_p'])})",
+                    f"{fnum(ha30['ctrl_diff'],4,True)} ({fpval(ha30['ctrl_p'])})"])
     la1 = v210_cmp.get("V210_210sc", {}).get("fig4_longaxis", {}).get("a1", {})
     la30 = v210_cmp.get("V210_210sc", {}).get("fig4_longaxis", {}).get("a30", {})
     if la1:
@@ -359,6 +366,7 @@ def main():
             f"α=1 P = {la1['a_vs_p_ctrl_p']:.2f}",
             f"α=30 P = {la30['a_vs_p_ctrl_p']:.2f}" if la30 else "—",
             "—",
+            f"{fnum(la30['aHipp_bi']['raw'],4,True)} / {fnum(la30['pHipp_bi']['raw'],4,True)}" if la30 else "—",
             f"{fnum(la30['aHipp_bi']['ctrl'],4,True)} / {fnum(la30['pHipp_bi']['ctrl'],4,True)}" if la30 else "—",
         ])
 
@@ -437,9 +445,9 @@ def main():
          "l r r r r", t6_rows,
          "Top rows: n = 14 films, two-sided exact 2^14 sign-flip tests; dE/dt shown at 2Δt = 10.4 s controlling for valence and arousal. Bottom rows: n = 28 viewers with exact partial-correlation degrees of freedom."),
         (7, "Subcortical crossover dissociation across all eight anatomical regions (α = 1 primary and α = 30 sensitivity).",
-         ["Region", "1D intensity (P)", "LLM raw α=1 (P)", "LLM ctrl α=1 (P)", "Film LOMO ctrl (P)", "r_W", "BOLD ISC (N/E)", "LLM raw α=30"],
-         "l r r r r r c r", t7_rows,
-         "Viewer-level correlations (n = 28, two-sided t-tests) except Film LOMO (n = 14 films, two-sided exact sign-flip P_sf). BOLD ISC lists Narratives (N) / Emo-FilM (E) leave-one-out correlations. Long-axis hippocampal split at the uncal apex (MNI Y = −21 mm) shows no anterior–posterior difference (α = 1 primary P = 0.81; α = 30 sensitivity P = 0.97)."),
+         ["Region", "1D intensity (P)", "LLM raw α=1 (P)", "LLM ctrl α=1 (P)", "Film LOMO ctrl (P)", "r_W", "BOLD ISC (N/E)", "LLM raw α=30 (P)", "LLM ctrl α=30 (P)"],
+         "l r r r r r c r r", t7_rows,
+         "Viewer-level correlations (n = 28, two-sided t-tests) except Film LOMO (n = 14 films, two-sided exact sign-flip P_sf). Across the eight anatomical regions, raw α = 1 transfer survives Benjamini–Hochberg FDR q < 0.05 in seven regions (Hippocampus q = 1.2 × 10^-5, Amygdala q = 2.3 × 10^-5), whereas standalone controlled α = 1 transfer is uncorrected P < 0.05 in Hippocampus (P = 0.018) and Amygdala (P = 0.026; eight-region FDR q = 0.102) alongside the planned Hippocampus > Amygdala contrast (P = 0.0017 at α = 1; P = 1.2 × 10^-4 at α = 30). Weight correlations r_W across n = 13 emotions are descriptive (all individual P > 0.30). BOLD ISC lists Narratives (N) / Emo-FilM (E) leave-one-out correlations. Long-axis hippocampal split at the uncal apex (MNI Y = −21 mm) shows no anterior–posterior difference (α = 1 primary P = 0.81; α = 30 sensitivity P = 0.97)."),
         (8, "Dimensionality-matched k = 15 cortical decoding versus full 15-structure subcortex and 6-structure striatum.",
          ["System", "Features", "Units", "Mean ρ", "s.e.m.", "Two-sided P"],
          "l c c r r r", t8_rows,
