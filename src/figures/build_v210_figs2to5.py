@@ -274,15 +274,15 @@ def build_fig2(m14, arr):
     p_tom = m14["fig2"]["paired"]["ToM_Core_vs_Ant_STS"]["sil2"]["p"]
     p_tpj = m14["fig2"]["paired"]["Bilat_TPJ_vs_Ant_STS"]["sil2"]["p"]
     p_ctl = m14["fig2"]["paired"]["Control_vs_Ant_STS"]["sil2"]["p"]
-    add_bracket(axD, 0, 3, 0.086, 0.004, stars(p_tom))
-    add_bracket(axD, 1, 3, 0.075, 0.004, stars(p_tpj))
-    add_bracket(axD, 2, 3, 0.064, 0.004, stars(p_ctl))
+    add_bracket(axD, 0, 3, 0.095, 0.004, stars(p_tom))
+    add_bracket(axD, 1, 3, 0.084, 0.004, stars(p_tpj))
+    add_bracket(axD, 2, 3, 0.073, 0.004, stars(p_ctl))
 
     axD.set_xticks(range(len(d_specs)))
     axD.set_xticklabels([x[1] for x in d_specs], fontsize=6.0)
     axD.set_xlim(-0.55, 4.55)
-    axD.set_ylim(-0.055, 0.098)
-    axD.set_yticks([-0.04, -0.02, 0.00, 0.02, 0.04, 0.06, 0.08])
+    axD.set_ylim(-0.055, 0.109)
+    axD.set_yticks([-0.04, -0.02, 0.00, 0.02, 0.04, 0.06, 0.08, 0.10])
     axD.set_ylabel(r"Dialogue-free specificity ($\rho$)")
     axD.text(-0.18, 1.04, "d", transform=axD.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
 
@@ -359,10 +359,12 @@ def build_fig3(m14, arr, sl_json, sl_npz):
         axB.errorbar(i - w / 2, d_s["speed_mean"], yerr=d_s["speed_sem"], fmt="none", ecolor=PAL["ink"], elinewidth=0.85, capsize=1.8, zorder=5)
         axB.errorbar(i + w / 2, d_s["sync_mean"], yerr=d_s["sync_sem"], fmt="none", ecolor=PAL["ink"], elinewidth=0.85, capsize=1.8, zorder=5)
         st1 = stars(d_s["speed_p2"]); st2 = stars(d_s["sync_p2"])
-        axB.text(i - w / 2, max(d_s["speed_mean"], 0) + d_s["speed_sem"] + 0.012, st1, ha="center", va="bottom",
+        y_st1 = 0.074 if k == "Visual" else max(d_s["speed_mean"], 0) + d_s["speed_sem"] + 0.012
+        y_st2 = 0.094 if k == "Visual" else max(d_s["sync_mean"], 0) + d_s["sync_sem"] + 0.012
+        axB.text(i - w / 2, y_st1, st1, ha="center", va="bottom",
                  fontsize=5.6 if st1 != "n.s." else 5.0, fontweight="bold" if st1 != "n.s." else "normal",
                  color=PAL["ink"] if st1 != "n.s." else PAL["muted"])
-        axB.text(i + w / 2, max(d_s["sync_mean"], 0) + d_s["sync_sem"] + 0.012, st2, ha="center", va="bottom",
+        axB.text(i + w / 2, y_st2, st2, ha="center", va="bottom",
                  fontsize=5.6 if st2 != "n.s." else 5.0, fontweight="bold" if st2 != "n.s." else "normal",
                  color=PAL["ink"] if st2 != "n.s." else PAL["muted"])
 
@@ -382,7 +384,7 @@ def build_fig3(m14, arr, sl_json, sl_npz):
     fig.text(0.512, 0.968, "b", fontsize=10.5, fontweight="bold", va="top", ha="left")
 
     # Inset inside Panel b: V210 DCT directional derivative dE/dt INCLUDING Ant/Mid STS & Visual
-    ax_vel = axB.inset_axes([0.47, 0.61, 0.52, 0.38])
+    ax_vel = axB.inset_axes([0.43, 0.59, 0.56, 0.40])
     ax_vel.axhline(0, color=PAL["hairline"], lw=0.6, zorder=1)
     dts_s = [2.6, 5.2, 10.4, 15.6]
     vel_dct = m14["fig3"]["velocity_dEdt"]["DCT"]
@@ -399,14 +401,14 @@ def build_fig3(m14, arr, sl_json, sl_npz):
         ax_vel.plot(dts_s, ys, color=col, marker=mk, ls=ls, lw=1.05, ms=2.8, label=lbl, zorder=3)
     ax_vel.set_xticks(dts_s)
     ax_vel.set_xticklabels(["2.6", "5.2", "10.4", "15.6"], fontsize=5.0)
-    ax_vel.set_ylim(-0.022, 0.044)
+    ax_vel.set_ylim(-0.028, 0.044)
     ax_vel.set_yticks([0.00, 0.02, 0.04])
     ax_vel.tick_params(axis="y", labelsize=5.0)
     ax_vel.set_xlabel(r"$2\Delta t$ (s)", fontsize=5.3, labelpad=1.0)
     ax_vel.set_ylabel(r"Partial $\rho$", fontsize=5.3, labelpad=1.0)
     ax_vel.set_title(r"$\mathrm{d}E/\mathrm{d}t$", fontsize=6.0, pad=1.5)
-    ax_vel.legend(loc="lower left", bbox_to_anchor=(0.0, -0.02), ncol=3, frameon=False,
-                  fontsize=4.3, handlelength=1.0, columnspacing=0.45, handletextpad=0.25, labelspacing=0.15)
+    ax_vel.legend(loc="lower left", bbox_to_anchor=(-0.02, -0.02), ncol=3, frameon=False,
+                  fontsize=5.0, handlelength=0.85, columnspacing=0.35, handletextpad=0.22, labelspacing=0.14)
 
     # Panel c (bottom-left): V210 DCT event-locked turning points + lag cross-correlation inset
     axC = fig.add_axes([0.082, 0.088, 0.405, 0.355])
@@ -425,14 +427,15 @@ def build_fig3(m14, arr, sl_json, sl_npz):
         axC.fill_between(lags_s, mu - se, mu + se, color=col, alpha=0.14, lw=0, zorder=2)
         axC.plot(lags_s, mu, color=col, ls=ls, lw=1.35, label=lbl, zorder=4)
     axC.set_xlim(-10.4, 10.4)
-    axC.set_ylim(-0.36, 1.16)
+    axC.set_ylim(-0.36, 1.26)
     axC.set_xlabel("Time from turning point (s)")
     axC.set_ylabel(r"Response ($z$)")
     axC.legend(loc="upper left", frameon=False, fontsize=5.5, handlelength=1.2, labelspacing=0.20)
     axC.text(-0.16, 1.05, "c", transform=axC.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
 
-    # Lag inset inside Panel c
-    ax_lag = axC.inset_axes([0.55, 0.66, 0.43, 0.32])
+    # Lag inset inside Panel c (positioned strictly right of x=0 dotted line and above peak z=0.59)
+    ax_lag = axC.inset_axes([0.63, 0.71, 0.35, 0.28])
+    ax_lag.set_facecolor("white")
     lx = ev_dct["lag_xcorr"]
     ls_arr = np.array(lx["lags_sec"])
     ax_lag.axhline(0, color=PAL["hairline"], lw=0.55)
@@ -441,12 +444,12 @@ def build_fig3(m14, arr, sl_json, sl_npz):
     ax_lag.plot(ls_arr, lx["hrf_mean"], color=PAL["amber"], lw=1.15, ls="--", label="HRF")
     ax_lag.set_xlim(-10.4, 10.4)
     ax_lag.set_xticks([-10, 0, 10])
-    ax_lag.set_ylim(-0.01, 0.115)
+    ax_lag.set_ylim(-0.01, 0.135)
     ax_lag.set_yticks([0.00, 0.05, 0.10])
     ax_lag.tick_params(labelsize=5.0)
     ax_lag.set_xlabel(r"Lag $\tau$ (s)", fontsize=5.2, labelpad=1.0)
     ax_lag.set_ylabel(r"$\rho$", fontsize=5.2, labelpad=1.0)
-    ax_lag.legend(loc="upper right", frameon=False, fontsize=4.8, handlelength=1.0, labelspacing=0.15)
+    ax_lag.legend(loc="upper center", bbox_to_anchor=(0.54, 1.09), ncol=2, frameon=False, fontsize=5.0, handlelength=0.9, columnspacing=0.6)
 
     # Panel d (bottom-right): V210 cross-network individual differences (n = 28 viewers, partial r_p = +0.56)
     axD = fig.add_axes([0.585, 0.088, 0.385, 0.355])
@@ -632,7 +635,7 @@ def build_fig4(m14, arr, a1_npz, sl_json, sl_npz):
     axC_w2.bar(np.arange(len(bkeys)) + 0.16, lomo_c, width=0.28, color=PAL["slate"], alpha=0.45, edgecolor=PAL["charcoal"], lw=0.45, zorder=2, label="Within-film")
     axC_w.set_ylim(-0.38, 0.28)
     axC_w.set_yticks([-0.3, 0.0, 0.2])
-    axC_w.set_ylabel(r"Weight $r_W$", fontsize=6.0)
+    axC_w.set_ylabel(r"Weight $r_W$", fontsize=7.2)
     # Match exact zero line with axC_w: -0.38/0.28 = -0.06514/0.048
     axC_w2.set_ylim(-0.06514, 0.048)
     axC_w2.set_yticks([0.00, 0.02, 0.04])
@@ -726,7 +729,7 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
     axA.set_ylim(-0.015, max(0.068, ens_pva + 0.014))
     axA.set_xlabel("Normalized transformer depth (%)")
     axA.set_ylabel(r"Specificity ($\rho$)")
-    axA.legend(loc="lower left", ncol=2, frameon=True, facecolor="white", edgecolor="none", framealpha=0.88, fontsize=4.9, handlelength=1.1, columnspacing=0.65, labelspacing=0.18)
+    axA.legend(loc="lower left", ncol=2, frameon=True, facecolor="white", edgecolor="none", framealpha=0.92, fontsize=5.2, handlelength=1.1, columnspacing=0.60, labelspacing=0.18)
     axA.text(-0.19, 1.06, "a", transform=axA.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
 
     # ---- Panel b: Split Convergence Matrix (Lower: Weight r_W; Upper: Direct Trajectory corr(E_A, E_B)) ----
@@ -765,8 +768,8 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
                          color="white" if val >= 0.72 else PAL["ink"])
     axB.set_xticks(range(4)); axB.set_xticklabels(short4, fontsize=5.8)
     axB.set_yticks(range(4)); axB.set_yticklabels(short4, fontsize=5.8)
-    axB.text(0.00, -0.22, r"Lower: weight $r_W$", transform=axB.transAxes, fontsize=5.7, fontweight="bold", color=PAL["blue"])
-    axB.text(1.00, -0.22, r"Upper: direct $\mathrm{corr}(E_A, E_B)$", transform=axB.transAxes, ha="right", fontsize=5.7, fontweight="bold", color=PAL["teal"])
+    axB.text(0.00, -0.22, "Lower: decoder weight r", transform=axB.transAxes, fontsize=5.7, fontweight="bold", color=PAL["blue"])
+    axB.text(1.00, -0.22, "Upper: trajectory r", transform=axB.transAxes, ha="right", fontsize=5.7, fontweight="bold", color=PAL["teal"])
     axB.text(-0.26, 1.06, "b", transform=axB.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
 
     # ---- Panel c: V210 1,000-parcel film encoding scatter + 3D mini-brains ----
@@ -862,8 +865,8 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
     axD.legend(
         handles=[
             Patch(facecolor=PAL["blue"], alpha=0.75, label="Cortex"),
-            Patch(facecolor=PAL["teal"], alpha=0.75, label="Hippocampus"),
-            Patch(facecolor=PAL["vermilion"], alpha=0.75, label="Amygdala"),
+            Patch(facecolor=PAL["teal"], alpha=0.75, label="Hipp. (raw)"),
+            Patch(facecolor=PAL["vermilion"], alpha=0.75, label="Amyg. (raw)"),
         ],
         loc="upper right", ncol=3, frameon=False, fontsize=5.1, columnspacing=0.6, handlelength=0.9, bbox_to_anchor=(1.02, 1.12),
     )

@@ -246,11 +246,11 @@ def main():
             Line2D([0], [0], marker="o", color="none", mfc=PAL["blue"], mec="white", ms=4.2, label="Spoken"),
             Line2D([0], [0], marker="D", color="none", mfc=PAL["teal"], mec="white", ms=4.0, label="Dialogue-free"),
             Line2D([0], [0], marker="o", color="none", mfc=PAL["vermilion"], mec="white", ms=4.3, label="Showcase (c)"),
-            Line2D([0], [0], marker="s", color="#475569", mfc="white", mec="#475569", lw=0.8, ms=3.8, label=r"$h_{\mathrm{iso}}$"),
+            Line2D([0], [0], marker="s", color="#475569", mfc="white", mec="#475569", lw=0.8, ms=3.8, label="Isolated words"),
             Patch(facecolor="#E2E6EC", edgecolor="#A5B0BC", lw=0.55, label="Null"),
         ],
         loc="lower center", bbox_to_anchor=(0.50, 0.004), ncol=2, frameon=False,
-        columnspacing=1.05, fontsize=5.3, handletextpad=0.30, borderaxespad=0.10, labelspacing=0.18,
+        columnspacing=1.00, fontsize=5.5, handletextpad=0.30, borderaxespad=0.10, labelspacing=0.18,
     )
     axD.text(-0.14, 1.06, "d", transform=axD.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
 
