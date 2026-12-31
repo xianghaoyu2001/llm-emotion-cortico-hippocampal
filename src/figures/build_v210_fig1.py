@@ -170,7 +170,9 @@ def main():
             ax.set_ylabel(f"{lbl_short} ($z$)")
             if r_i == 0:
                 ax.set_xticklabels([])
-                ax.text(-0.13, 1.10, letter, transform=ax.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+                pos_cur = ax.get_position()
+                x_lbl = 0.015 if col == 0 else pos_cur.x0 - 0.036
+                fig.text(x_lbl, pos_cur.y1 + 0.013, letter, fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
                 ax.text(-0.04, 1.11, title, transform=ax.transAxes, fontsize=7.5, fontweight="bold", va="bottom", ha="left")
                 ax.legend(loc="upper left", ncol=2, frameon=False, borderaxespad=0.15, fontsize=5.5, handlelength=1.1, columnspacing=0.8)
             else:
@@ -252,7 +254,8 @@ def main():
         loc="lower center", bbox_to_anchor=(0.50, 0.004), ncol=2, frameon=False,
         columnspacing=1.00, fontsize=5.5, handletextpad=0.30, borderaxespad=0.10, labelspacing=0.18,
     )
-    axD.text(-0.14, 1.06, "d", transform=axD.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    posD = axD.get_position()
+    fig.text(0.015, posD.y1 + 0.015, "d", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
     # ---- Panel e: V210 clustered 13 x 13 partial Spearman matrix ----
     Mp = arr["Mp_14"].mean(0)
@@ -311,7 +314,7 @@ def main():
     cb.ax.tick_params(labelsize=5.4, width=0.5, length=2.0)
     cb.outline.set_linewidth(0.55)
 
-    for ext in ("png", "pdf"):
+    for ext in ("png", "pdf", "svg"):
         fig.savefig(FIG_DIR / f"Fig1.{ext}", dpi=450)
     plt.close(fig)
     png_p = FIG_DIR / "Fig1.png"

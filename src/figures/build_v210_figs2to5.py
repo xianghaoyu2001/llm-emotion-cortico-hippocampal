@@ -229,7 +229,7 @@ def build_fig2(m14, arr):
         axC.bar(i, 0.0055, bottom=-0.056, width=0.62, color=col_bar, edgecolor="none", zorder=3)
 
     axC.set_xticks(range(len(nets_c)))
-    axC.set_xticklabels([x[1] for x in nets_c], rotation=35, ha="right", fontsize=6.1)
+    axC.set_xticklabels([x[1] for x in nets_c], rotation=35, rotation_mode="anchor", ha="right", fontsize=6.1)
     axC.set_xlim(-0.6, len(nets_c) - 0.4)
     axC.set_ylim(-0.058, 0.088)
     axC.set_yticks([-0.04, -0.02, 0.00, 0.02, 0.04, 0.06, 0.08])
@@ -247,7 +247,8 @@ def build_fig2(m14, arr):
         show_img(ax_k1, P3D / "key_brain_lh_lateral.png")
         ax_k2 = axC.inset_axes([0.77, 0.72, 0.21, 0.25])
         show_img(ax_k2, P3D / "key_brain_lh_medial.png")
-    axC.text(-0.14, 1.04, "c", transform=axC.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    posC2 = axC.get_position()
+    fig.text(0.015, posC2.y1 + 0.014, "c", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
     # ---- Panel d: Within-viewer paired dialogue-free dissociation ----
     axD = fig.add_subplot(bot_gs[1])
@@ -284,9 +285,10 @@ def build_fig2(m14, arr):
     axD.set_ylim(-0.055, 0.109)
     axD.set_yticks([-0.04, -0.02, 0.00, 0.02, 0.04, 0.06, 0.08, 0.10])
     axD.set_ylabel(r"Dialogue-free specificity ($\rho$)")
-    axD.text(-0.18, 1.04, "d", transform=axD.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    posD2 = axD.get_position()
+    fig.text(0.512, posC2.y1 + 0.014, "d", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
-    for ext in ("png", "pdf"):
+    for ext in ("png", "pdf", "svg"):
         fig.savefig(FIG_DIR / f"Fig2.{ext}", dpi=450)
     plt.close(fig)
     Image.open(FIG_DIR / "Fig2.png").convert("RGB").save(FIG_DIR / "Fig2.png", dpi=(450, 450))
@@ -431,7 +433,8 @@ def build_fig3(m14, arr, sl_json, sl_npz):
     axC.set_xlabel("Time from turning point (s)")
     axC.set_ylabel(r"Response ($z$)")
     axC.legend(loc="upper left", frameon=False, fontsize=5.5, handlelength=1.2, labelspacing=0.20)
-    axC.text(-0.16, 1.05, "c", transform=axC.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    posC3 = axC.get_position()
+    fig.text(0.015, posC3.y1 + 0.018, "c", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
     # Lag inset inside Panel c (positioned strictly right of x=0 dotted line and above peak z=0.59)
     ax_lag = axC.inset_axes([0.63, 0.71, 0.35, 0.28])
@@ -474,9 +477,9 @@ def build_fig3(m14, arr, sl_json, sl_npz):
     axD.scatter(xr, yr, s=22, color=PAL["ink"], alpha=0.84, edgecolors="white", lw=0.45, zorder=4)
     axD.set_xlabel("Salience trajectory synchrony (residualized)")
     axD.set_ylabel(r"DMN + Control specificity ($\rho$)")
-    axD.text(-0.18, 1.05, "d", transform=axD.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    fig.text(0.512, posC3.y1 + 0.018, "d", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
-    for ext in ("png", "pdf"):
+    for ext in ("png", "pdf", "svg"):
         fig.savefig(FIG_DIR / f"Fig3.{ext}", dpi=450)
     plt.close(fig)
     Image.open(FIG_DIR / "Fig3.png").convert("RGB").save(FIG_DIR / "Fig3.png", dpi=(450, 450))
@@ -616,7 +619,8 @@ def build_fig4(m14, arr, a1_npz, sl_json, sl_npz):
     # Fix legend label: no "V/A" abbreviation!
     axC.get_legend().get_texts()[2].set_text("Beyond val./ar.")
     axC.get_legend().get_texts()[2].set_text("Controlled")
-    axC.text(-0.14, 1.07, "c", transform=axC.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    posC4 = axC.get_position()
+    fig.text(0.015, posC4.y1 + 0.016, "c", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
     # Bottom aligned strip inside Panel c: Cross-modal weight conservation (r_W) + within-film LOMO encoding ceiling!
     axC_w.axhline(0, color=PAL["charcoal"], lw=0.6, zorder=1)
@@ -678,9 +682,9 @@ def build_fig4(m14, arr, a1_npz, sl_json, sl_npz):
     axD.set_xlabel(r"Specificity ($\rho$)")
     axD.text(0.155, 1.56, r"$k = 15$ cortex", ha="right", va="bottom", fontsize=5.5, fontweight="bold", color=PAL["blue"])
     axD.text(0.155, 1.42, "Subcortex", ha="right", va="top", fontsize=5.5, fontweight="bold", color=PAL["teal"])
-    axD.text(-0.34, 1.04, "d", transform=axD.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    fig.text(0.512, posC4.y1 + 0.016, "d", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
-    for ext in ("png", "pdf"):
+    for ext in ("png", "pdf", "svg"):
         fig.savefig(FIG_DIR / f"Fig4.{ext}", dpi=450)
     plt.close(fig)
     Image.open(FIG_DIR / "Fig4.png").convert("RGB").save(FIG_DIR / "Fig4.png", dpi=(450, 450))
@@ -722,7 +726,7 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
 
     ens_pva = f5_json["ensemble4"][mode]["pva"]
     iso_pva = m14["fig1"]["iso"]["pva"]
-    axA.axhline(ens_pva, color=PAL["vermilion"], lw=1.15, ls="--", label="4-model ensemble", zorder=3)
+    axA.axhline(ens_pva, color=PAL["vermilion"], lw=1.15, ls="--", label="Four-model ensemble", zorder=3)
     axA.axhline(iso_pva, color=PAL["slate"], lw=0.95, ls="-.", label="Isolated words", zorder=2)
     axA.axhline(0.0, color=PAL["hairline"], lw=0.75, zorder=1)
     axA.set_xlim(5, 104)
@@ -730,7 +734,8 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
     axA.set_xlabel("Normalized transformer depth (%)")
     axA.set_ylabel(r"Specificity ($\rho$)")
     axA.legend(loc="lower left", ncol=2, frameon=True, facecolor="white", edgecolor="none", framealpha=0.92, fontsize=5.2, handlelength=1.1, columnspacing=0.60, labelspacing=0.18)
-    axA.text(-0.19, 1.06, "a", transform=axA.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    posA5 = axA.get_position()
+    fig.text(0.015, posA5.y1 + 0.018, "a", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
     # ---- Panel b: Split Convergence Matrix (Lower: Weight r_W; Upper: Direct Trajectory corr(E_A, E_B)) ----
     axB = fig.add_subplot(gs[0, 1])
@@ -770,7 +775,7 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
     axB.set_yticks(range(4)); axB.set_yticklabels(short4, fontsize=5.8)
     axB.text(0.00, -0.22, "Lower: decoder weight r", transform=axB.transAxes, fontsize=5.7, fontweight="bold", color=PAL["blue"])
     axB.text(1.00, -0.22, "Upper: trajectory r", transform=axB.transAxes, ha="right", fontsize=5.7, fontweight="bold", color=PAL["teal"])
-    axB.text(-0.26, 1.06, "b", transform=axB.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    fig.text(0.507, posA5.y1 + 0.018, "b", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
     # ---- Panel c: V210 1,000-parcel film encoding scatter + 3D mini-brains ----
     axC = fig.add_subplot(gs[1, 0])
@@ -815,7 +820,8 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
     if (P3D / "fig5_l31_left_lateral.png").exists():
         ax_m1 = axC.inset_axes([0.02, 0.66, 0.30, 0.31])
         show_img(ax_m1, P3D / "fig5_l31_left_lateral.png")
-    axC.text(-0.19, 1.06, "c", transform=axC.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    posC5 = axC.get_position()
+    fig.text(0.015, posC5.y1 + 0.018, "c", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
     # ---- Panel d: Pretraining origin & post-training preservation across 7 matched checkpoints (+ individual data points) ----
     axD = fig.add_subplot(gs[1, 1])
@@ -870,9 +876,9 @@ def build_fig5(f5_json, f5_npz, v5_npz, m14):
         ],
         loc="upper right", ncol=3, frameon=False, fontsize=5.1, columnspacing=0.6, handlelength=0.9, bbox_to_anchor=(1.02, 1.12),
     )
-    axD.text(-0.22, 1.06, "d", transform=axD.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
+    fig.text(0.507, posC5.y1 + 0.018, "d", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
-    for ext in ("png", "pdf"):
+    for ext in ("png", "pdf", "svg"):
         fig.savefig(FIG_DIR / f"Fig5.{ext}", dpi=450)
     plt.close(fig)
     Image.open(FIG_DIR / "Fig5.png").convert("RGB").save(FIG_DIR / "Fig5.png", dpi=(450, 450))
