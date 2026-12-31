@@ -286,7 +286,7 @@ def build_fig2(m14, arr):
     axD.set_yticks([-0.04, -0.02, 0.00, 0.02, 0.04, 0.06, 0.08, 0.10])
     axD.set_ylabel(r"Dialogue-free specificity ($\rho$)")
     posD2 = axD.get_position()
-    fig.text(0.512, posC2.y1 + 0.014, "d", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
+    fig.text(posD2.x0 - 0.068, posC2.y1 + 0.014, "d", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
     for ext in ("png", "pdf", "svg"):
         fig.savefig(FIG_DIR / f"Fig2.{ext}", dpi=450)
@@ -682,7 +682,8 @@ def build_fig4(m14, arr, a1_npz, sl_json, sl_npz):
     axD.set_xlabel(r"Specificity ($\rho$)")
     axD.text(0.155, 1.56, r"$k = 15$ cortex", ha="right", va="bottom", fontsize=5.5, fontweight="bold", color=PAL["blue"])
     axD.text(0.155, 1.42, "Subcortex", ha="right", va="top", fontsize=5.5, fontweight="bold", color=PAL["teal"])
-    fig.text(0.512, posC4.y1 + 0.016, "d", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
+    posD4 = axD.get_position()
+    fig.text(posD4.x0 - 0.095, posC4.y1 + 0.016, "d", fontsize=10.5, fontweight="bold", va="bottom", ha="left", color=PAL["ink"])
 
     for ext in ("png", "pdf", "svg"):
         fig.savefig(FIG_DIR / f"Fig4.{ext}", dpi=450)
